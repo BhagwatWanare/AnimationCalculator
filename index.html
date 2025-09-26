@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animated Calculator</title>
+  <style>
+    :root {
+      --bg: #f4f4f9;
+      --calc-bg: rgba(255, 255, 255, 0.2);
+      --text: #222;
+      --btn: rgba(255, 255, 255, 0.2);
+      --btn-hover: rgba(255, 255, 255, 0.3);
+      --accent: #ff9500;
+      --shadow: rgba(0, 0, 0, 0.2);
+    }
+    body.dark {
+      --bg: #121212;
+      --calc-bg: rgba(30, 30, 30, 0.7);
+      --text: #f4f4f9;
+      --btn: rgba(255, 255, 255, 0.1);
+      --btn-hover: rgba(255, 255, 255, 0.2);
+      --accent: #28a745;
+      --shadow: rgba(255, 255, 255, 0.1);
+    }
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: var(--bg);
+      font-family: "Poppins", sans-serif;
+      transition: background 0.4s ease;
+    }
+    .calculator {
+      backdrop-filter: blur(12px);
+      background: var(--calc-bg);
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0px 10px 25px var(--shadow);
+      width: 320px;
+      transition: 0.4s ease;
+      transform: scale(1);
+    }
+    .calculator:hover {
+      transform: scale(1.02);
+    }
+    .theme-toggle {
+      text-align: right;
+      margin-bottom: 10px;
+    }
+    .theme-toggle button {
+      background: var(--btn);
+      border: none;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .theme-toggle button:hover {
+      transform: rotate(20deg);
+    }
+    .display {
+      background: #fff;
+      color: #000;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 15px;
+      text-align: right;
+      overflow: hidden;
+      transition: 0.3s;
+    }
+    .display.glow {
+      box-shadow: 0 0 15px var(--accent);
+      transition: box-shadow 0.5s ease-out;
+    }
+    .history {
+      font-size: 0.9em;
+      color: gray;
+      height: 20px;
+    }
+    #display {
+      width: 100%;
+      font-size: 2em;
+      border: none;
+      outline: none;
+      background: transparent;
+      text-align: right;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-gap: 10px;
+    }
+    button {
+      height: 60px;
+      font-size: 1.2em;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: var(--btn);
+      color: var(--text);
+      transition: transform 0.15s, background 0.2s;
+    }
+    button:hover {
+      background: var(--btn-hover);
+    }
+    button:active {
+      transform: scale(0.9);
+      box-shadow: 0 0 10px var(--accent);
+    }
+    .operator {
+      color: var(--accent);
+      font-weight: bold;
+    }
+    .equal {
+      grid-column: span 2;
+      background: var(--accent);
+      color: white;
+      font-weight: bold;
+    }
+    .equal:hover {
+      filter: brightness(1.2);
+    }
+    .clear {
+      background: #dc3545;
+      color: white;
+    }
+    .backspace {
+      background: #6c757d;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="theme-toggle">
+      <button onclick="toggleTheme()">🌙/☀️</button>
+    </div>
+    <div class="display" id="display-box">
+      <div class="history" id="history"></div>
+      <input type="text" id="display" disabled>
+    </div>
+    <div class="buttons">
+      <button class="clear" onclick="clearDisplay()">C</button>
+      <button class="backspace" onclick="backspace()">⌫</button>
+      <button onclick="appendValue('%')">%</button>
+      <button onclick="appendValue('/')">÷</button>
+      
+      <button onclick="appendValue('7')">7</button>
+      <button onclick="appendValue('8')">8</button>
+      <button onclick="appendValue('9')">9</button>
+      <button onclick="appendValue('*')" class="operator">×</button>
+      
+      <button onclick="appendValue('4')">4</button>
+      <button onclick="appendValue('5')">5</button>
+      <button onclick="appendValue('6')">6</button>
+      <button onclick="appendValue('-')" class="operator">−</button>
+      
+      <button onclick="appendValue('1')">1</button>
+      <button onclick="appendValue('2')">2</button>
+      <button onclick="appendValue('3')">3</button>
+      <button onclick="appendValue('+')" class="operator">+</button>
+      
+      <button onclick="appendValue('0')" style="grid-column: span 2;">0</button>
+      <button onclick="appendValue('.')">.</button>
+      <button onclick="calculate()" class="equal">=</button>
+    </div>
+  </div>
+
+  <script>
+    let display = document.getElementById('display');
+    let history = document.getElementById('history');
+    let body = document.body;
+    let displayBox = document.getElementById("display-box");
+
+    function appendValue(value) {
+      display.value += value;
+    }
+
+    function clearDisplay() {
+      display.value = '';
+      history.innerText = '';
+    }
+
+    function backspace() {
+      display.value = display.value.slice(0, -1);
+    }
+
+    function calculate() {
+      try {
+        history.innerText = display.value;
+        display.value = eval(display.value);
+        // Glow animation
+        displayBox.classList.add("glow");
+        setTimeout(() => displayBox.classList.remove("glow"), 500);
+      } catch {
+        display.value = 'Error';
+      }
+    }
+
+    function toggleTheme() {
+      body.classList.toggle('dark');
+    }
+
+    // Keyboard Support
+    document.addEventListener("keydown", (e) => {
+      if ((e.key >= "0" && e.key <= "9") || "+-*/.%".includes(e.key)) {
+        appendValue(e.key);
+      } else if (e.key === "Enter") {
+        calculate();
+      } else if (e.key === "Backspace") {
+        backspace();
+      } else if (e.key === "Escape") {
+        clearDisplay();
+      } else if (e.key === ".") {
+        appendValue(".");
+      }
+    });
+  </script>
+</body>
+</html>
